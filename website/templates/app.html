@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c52">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Village Management | IVIMS</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script defer src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body class="app-page">
+  <header class="topbar">
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="app-sidebar" aria-expanded="false" aria-label="Open navigation">
+      <span aria-hidden="true">☰</span>
+    </button>
+    <a class="wordmark" href="{{ url_for('village_app') }}">
+      <span class="brand-mark small" aria-hidden="true">IV</span>
+      <span><strong>Village Management</strong><small>Integrated Information System</small></span>
+    </a>
+    <div class="account">
+      <span class="role-badge">{{ role }}</span>
+      <span class="account-name">{{ username }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="text-button" type="submit">Sign out</button>
+      </form>
+    </div>
+  </header>
+  <button class="drawer-backdrop" id="drawer-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
+  <div class="app-layout">
+    <aside class="sidebar" id="app-sidebar" aria-label="Village services">
+      <p class="sidebar-label">VILLAGE PORTAL</p>
+      <button class="nav-button active" data-view="overview" type="button"><span>▦</span> Overview</button>
+      <button class="nav-button" data-view="search" type="button"><span>⌕</span> Village & resident search</button>
+      <button class="nav-button" data-view="schemes" type="button"><span>◈</span> Welfare schemes</button>
+      <button class="nav-button" data-view="grievances" type="button"><span>☷</span> Grievances</button>
+      <button class="nav-button" data-view="reports" type="button"><span>▤</span> Reports & compliance</button>
+      <button class="nav-button" data-view="analysis" type="button"><span>⤳</span> Problem connections</button>
+      <button class="nav-button" data-view="priorities" type="button"><span>↗</span> Development priorities</button>
+      <button class="nav-button" data-view="chat" type="button"><span>✦</span> AI Chat Board</button>
+      <button class="nav-button" data-view="voice" type="button"><span>◖</span> Tamil voice assistant</button>
+      <button class="nav-button" data-view="submit" type="button"><span>＋</span> Register problem</button>
+      <div class="sidebar-note">One sign-in for the IVIMS portal and its village problem tools.</div>
+    </aside>
+    <main class="content">
+      <section class="view-panel active" id="view-overview">
+        <div class="panel-heading">
+          <div><p class="eyebrow">INTEGRATED VILLAGE INFORMATION MANAGEMENT</p><h1>Village development overview</h1></div>
+          <span class="subtle-badge">{{ role }} workspace</span>
+        </div>
+        <p class="muted panel-description">A unified view of portal references and live problem reports.</p>
+        <div id="overview-status" class="notice" hidden></div>
+        <p class="eyebrow sync-heading">SYNC STATUS</p>
+        <div class="status-grid">
+          <article class="status-card">
+            <span class="status-label">APPLICATION</span>
+            <strong id="service-state">Checking…</strong>
+            <small id="service-uptime">Uptime checking</small>
+          </article>
+          <article class="status-card">
+            <span class="status-label">MYSQL</span>
+            <strong id="database-state">Checking…</strong>
+            <small id="database-checked">Last database check pending</small>
+          </article>
+          <article class="status-card">
+            <span class="status-label">EXTERNAL DATA SYNC</span>
+            <strong id="sync-state">Not configured</strong>
+            <small>No external sync service is connected</small>
+          </article>
+          <article class="status-card">
+            <span class="status-label">LAST EXTERNAL SYNC</span>
+            <strong id="last-sync-state">Not available</strong>
+            <small id="last-sync-detail">No external sync service is connected</small>
+          </article>
+        </div>
+        <div class="context-card">
+          <div>
+            <p class="eyebrow">DISTRICT & PANCHAYAT CONTEXT</p>
+            <h2>Thanjavur district</h2>
+            <p class="muted">Karpagam Panchayat and nearby village reference records.</p>
+          </div>
+          <span class="reference-badge">Static reference from original portal · not live registry data</span>
+        </div>
+        <div class="metric-grid">
+          <button class="metric-card" data-view-link="grievances" type="button">
+            <span>Registered problems</span><strong id="metric-problems">—</strong><small>Live MySQL reports</small>
+          </button>
+          <button class="metric-card" data-view-link="priorities" type="button">
+            <span>High priority</span><strong id="metric-high">—</strong><small>Current ranking</small>
+          </button>
+          <button class="metric-card" data-view-link="analysis" type="button">
+            <span>AI-linked reports</span><strong id="metric-linked">—</strong><small>Related text matches</small>
+          </button>
+          <button class="metric-card" data-view-link="search" type="button">
+            <span>Villages in reports</span><strong id="metric-villages">—</strong><small>Distinct live report locations</small>
+          </button>
+        </div>
+        <section class="ai-chat-board portal-card" id="ai-chat-board" aria-labelledby="chat-title">
+          <div class="section-title-row chat-title-row">
+            <div><p class="eyebrow">LIVE MYSQL REPORTS</p><h2 id="chat-title">AI Chat Board</h2></div>
+            <button class="secondary-button" id="chat-clear" type="button">Clear chat</button>
+          </div>
+          <p class="muted chat-intro">Ask about current priorities, grievances, or possible report connections. The assistant grounds answers in registered problem records.</p>
+          <div id="chat-history" class="chat-history" aria-live="polite" aria-label="Chat message history"></div>
+          <div class="chat-prompts" aria-label="Suggested questions">
+            <button class="chat-chip" type="button" data-chat-prompt="Top priority issues">Top priority issues</button>
+            <button class="chat-chip" type="button" data-chat-prompt="Summarize grievances">Summarize grievances</button>
+            <button class="chat-chip" type="button" data-chat-prompt="Connect road &amp; water problems">Connect road &amp; water problems</button>
+            <button class="chat-chip" type="button" data-chat-prompt="Tamil summary">Tamil summary</button>
+          </div>
+          <form id="chat-form" class="chat-compose">
+            <label class="sr-only" for="chat-input">Ask about village problem reports</label>
+            <textarea id="chat-input" name="message" rows="2" maxlength="1500" placeholder="Ask a question about current village reports…" required></textarea>
+            <button class="primary-button" id="chat-send" type="submit">Send</button>
+          </form>
+          <div id="chat-status" class="chat-status" role="status" hidden></div>
+          <p class="chat-disclosure">If an LLM is configured, it receives the question and limited report metadata (not report descriptions). Otherwise answers use a local data-based fallback.</p>
+        </section>
+        <div class="overview-grid">
+          <article class="portal-card">
+            <div class="section-title-row"><div><p class="eyebrow">WELFARE</p><h2>Scheme overview</h2></div><button class="inline-link" data-view-link="schemes" type="button">View all schemes →</button></div>
+            <p class="reference-note">Beneficiary, budget, and progress figures below are static references carried over from the original portal, not live MySQL records.</p>
+            <div id="overview-schemes" class="scheme-mini-grid"></div>
+          </article>
+          <article class="portal-card">
+            <div class="section-title-row"><div><p class="eyebrow">LIVE FROM MYSQL</p><h2>Recent problem reports</h2></div><button class="inline-link" data-view-link="grievances" type="button">Open tracker →</button></div>
+            <div id="overview-recent" class="compact-list"></div>
+          </article>
+        </div>
+        <div class="shortcut-row">
+          <button class="shortcut-card" data-view-link="voice" type="button"><span>🎙</span><strong>Tamil voice assistant</strong><small>Ask about village problems</small></button>
+          <button class="shortcut-card" data-view-link="submit" type="button"><span>＋</span><strong>Report a problem</strong><small>Register a community concern</small></button>
+          <button class="shortcut-card" data-view-link="reports" type="button"><span>⇩</span><strong>Export village records</strong><small>Download current MySQL reports</small></button>
+        </div>
+      </section>
+      <section class="view-panel" id="view-search" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">QUICK LOOKUP</p><h1>Village & resident search</h1></div></div>
+        <p class="muted panel-description">Search the original portal’s reference entries and village names from live problem reports. Reference entries are not linked to the MySQL registry.</p>
+        <div class="search-panel"><label for="quick-search">Search by village, resident, panchayat, or report</label><input id="quick-search" type="search" placeholder="Type a name or village…"></div>
+        <div class="reference-note">Resident and registry entries are static reference records from the original portal. No Aadhaar details are shown.</div>
+        <div id="search-results" class="record-grid"></div>
+      </section>
+      <section class="view-panel" id="view-schemes" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">WELFARE DELIVERY</p><h1>Welfare schemes overview</h1></div></div>
+        <p class="muted panel-description">The scheme cards preserve the figures shown by the original static portal. They are illustrative reference figures and are not connected to a live scheme-management database.</p>
+        <div id="scheme-cards" class="scheme-grid"></div>
+      </section>
+      <section class="view-panel" id="view-grievances" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">COMMUNITY REPORTS</p><h1>Grievances tracker</h1></div><button class="secondary-button" data-refresh="grievances" type="button">Refresh</button></div>
+        <p class="muted panel-description">Reports registered through this project are read from MySQL. The current schema records submission details but does not yet store resolution/workflow status.</p>
+        <div id="grievance-status" class="notice" hidden></div>
+        <div id="grievance-list" class="card-list"></div>
+      </section>
+      <section class="view-panel" id="view-reports" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">REPORTING</p><h1>Reports & compliance</h1></div><button class="secondary-button" id="export-records" type="button">Export village report CSV</button></div>
+        <p class="muted panel-description">Summary and export cover live problem reports grouped by village. This project has no separate compliance-submission or resident registry table yet.</p>
+        <div id="reports-status" class="notice" hidden></div>
+        <div id="reports-summary" class="metric-grid"></div>
+        <div class="portal-card report-table-card"><h2>Village problem summary</h2><div id="village-summary" class="table-wrap"></div></div>
+      </section>
+      <section class="view-panel" id="view-analysis" hidden>
+        <div class="panel-heading">
+          <div><p class="eyebrow">AI-ASSISTED REVIEW</p><h1>Related village problems</h1></div>
+          <button class="secondary-button" data-refresh type="button">Refresh</button>
+        </div>
+        <p class="muted panel-description">Local text similarity groups reports with related wording. Suggested actions are shown with each report.</p>
+        <div id="analysis-status" class="notice" hidden></div>
+        <div id="analysis-list" class="card-list"></div>
+      </section>
+      <section class="view-panel" id="view-priorities" hidden>
+        <div class="panel-heading">
+          <div><p class="eyebrow">EVIDENCE-BASED QUEUE</p><h1>Development priorities</h1></div>
+          <button class="secondary-button" data-refresh type="button">Refresh</button>
+        </div>
+        <p class="muted panel-description">Ranking weighs urgency (45%), public impact (35%), and affected residents (20%).</p>
+        <div id="priority-status" class="notice" hidden></div>
+        <div id="priority-list" class="card-list"></div>
+      </section>
+      <section class="view-panel" id="view-voice" hidden>
+        <div class="panel-heading">
+          <div><p class="eyebrow">தமிழ் உதவியாளர்</p><h1>Tamil voice assistant</h1></div>
+        </div>
+        <p class="muted panel-description">Ask about village reports and priorities. Speech recognition uses your browser’s Tamil (ta-IN) support; answers use current system records.</p>
+        <div class="voice-card">
+          <button class="mic-button" id="start-listening" type="button" aria-label="Start Tamil voice input">🎙</button>
+          <div><strong id="voice-state">கேள்வி கேட்க மைக்ரோஃபோனை அழுத்தவும்</strong><p class="muted" id="voice-hint">Microphone permission may be required.</p></div>
+        </div>
+        <div class="voice-transcript" id="voice-transcript" hidden></div>
+        <div class="voice-answer" id="voice-answer" hidden></div>
+        <div id="voice-status" class="notice" hidden></div>
+      </section>
+      <section class="view-panel" id="view-submit" hidden>
+        <div class="panel-heading">
+          <div><p class="eyebrow">COMMUNITY REPORT</p><h1>Register a village problem</h1></div>
+        </div>
+        <p class="muted panel-description">Submitted reports are stored in MySQL and used by the relationship and priority analysis.</p>
+        <div id="form-status" class="notice" hidden></div>
+        <form id="problem-form" class="problem-form">
+          <label>Problem title<input name="title" maxlength="180" required></label>
+          <label>Village<input name="village" maxlength="120" required></label>
+          <label>Category
+            <select name="category" required>
+              <option value="">Choose category</option>
+              <option value="water">Water</option><option value="roads">Roads</option>
+              <option value="sanitation">Sanitation</option><option value="health">Health</option>
+              <option value="electricity">Electricity</option><option value="education">Education</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>Description<textarea name="description" rows="4" required></textarea></label>
+          <div class="form-grid">
+            <label>Urgency (1–5)<input name="urgency" type="number" min="1" max="5" value="3" required></label>
+            <label>Public impact (1–5)<input name="public_impact" type="number" min="1" max="5" value="3" required></label>
+            <label>Residents affected<input name="affected_residents" type="number" min="0" value="0" required></label>
+          </div>
+          <button class="primary-button form-submit" type="submit">Save problem report</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
