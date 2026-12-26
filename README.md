@@ -8,13 +8,19 @@ registration at `/register` creates resident accounts only.
 
 ## Setup
 
-1. Create a MySQL database/user and apply `database/schema.sql`.
+1. Create a MySQL database/user and apply `database/schema.sql`. Use MySQL
+   8.0.16 or newer so the urgency and impact `CHECK` constraints are enforced.
 2. Install dependencies with `python -m pip install -r requirements.txt`.
-3. Configure either `MYSQL_HOST`, `MYSQL_PORT` (optional; defaults to `3306`),
-   `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE` in the root `.env`,
-   or set `DATABASE_URL` to a `mysql://` / `mysql+pymysql://` connection URL.
-   `DATABASE_URL` takes precedence. The backend loads `.env` automatically in
-   local development and does not print its values.
+3. Copy `.env.example` to `.env` and replace its placeholder values with your
+   local MySQL credentials. Alternatively, set `DATABASE_URL` to a
+   `mysql://` / `mysql+pymysql://` connection URL. `DATABASE_URL` takes
+   precedence; if it is absent, set `MYSQL_HOST`, `MYSQL_USER`,
+   `MYSQL_PASSWORD`, and `MYSQL_DATABASE` (plus optional `MYSQL_PORT`, which
+   defaults to `3306`). The backend loads `.env` automatically in local
+   development and does not print its values. Database settings are checked
+   when a database connection is requested, not at app startup, so the login
+   page can load without them; database-backed sign-in requires valid
+   credentials.
 4. Set a persistent random `SECRET_KEY` in `.env` (the legacy
    `FLASK_SECRET_KEY` name is also supported). Set
    `SESSION_COOKIE_SECURE=true` when serving over HTTPS.

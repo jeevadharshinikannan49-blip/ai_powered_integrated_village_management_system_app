@@ -25,7 +25,7 @@ def _environment_bool(name):
 
 
 def _connection_settings():
-    database_url = os.environ.get("DATABASE_URL")
+    database_url = os.environ.get("DATABASE_URL", "").strip()
     if database_url:
         try:
             parsed = urlsplit(database_url)
@@ -63,10 +63,13 @@ def _connection_settings():
         }
     else:
         required = ("MYSQL_HOST", "MYSQL_USER", "MYSQL_PASSWORD", "MYSQL_DATABASE")
-        missing = [name for name in required if not os.environ.get(name)]
+        values = {name: os.environ.get(name, "") for name in required}
+        missing = [name for name in required if not values[name].strip()]
         if missing:
             raise DatabaseUnavailable(
-                "Missing MySQL configuration: " + ", ".join(missing)
+                "Missing MySQL configuration: "
+                + ", ".join(missing)
+                + ". Set DATABASE_URL or provide all four MYSQL_* values."
             )
         try:
             port = int(os.environ.get("MYSQL_PORT", "3306"))
@@ -75,11 +78,11 @@ def _connection_settings():
         if not 1 <= port <= 65535:
             raise DatabaseUnavailable("MYSQL_PORT must be a valid TCP port.")
         settings = {
-            "host": os.environ["MYSQL_HOST"],
+            "host": values["MYSQL_HOST"].strip(),
             "port": port,
-            "user": os.environ["MYSQL_USER"],
-            "password": os.environ["MYSQL_PASSWORD"],
-            "database": os.environ["MYSQL_DATABASE"],
+            "user": values["MYSQL_USER"].strip(),
+            "password": values["MYSQL_PASSWORD"],
+            "database": values["MYSQL_DATABASE"].strip(),
         }
         use_ssl = _environment_bool("MYSQL_SSL")
 

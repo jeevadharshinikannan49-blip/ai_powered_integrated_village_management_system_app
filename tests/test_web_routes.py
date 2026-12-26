@@ -1,3 +1,4 @@
+import os
 import re
 import unittest
 from unittest.mock import patch
@@ -350,6 +351,28 @@ class WebRouteTests(unittest.TestCase):
 
         self.assertEqual(503, response.status_code)
         self.assertIn("MYSQL_HOST", response.get_json()["error"])
+
+    def test_login_displays_database_setup_guidance_when_configuration_is_missing(self):
+        with patch.dict(os.environ, {}, clear=True):
+            login_page = self.client.get("/")
+            self.assertEqual(200, login_page.status_code)
+            csrf_token = re.search(
+                rb'name="csrf_token" value="([^"]+)"', login_page.data
+            ).group(1).decode()
+            response = self.client.post(
+                "/login",
+                data={
+                    "csrf_token": csrf_token,
+                    "username": "resident",
+                    "password": "valid-password",
+                    "role": "resident",
+                },
+                follow_redirects=True,
+            )
+
+        self.assertEqual(200, response.status_code)
+        self.assertIn(b"Missing MySQL configuration", response.data)
+        self.assertIn(b"Set DATABASE_URL", response.data)
 
 
 if __name__ == "__main__":

@@ -64,6 +64,25 @@ class DatabaseConnectionTests(unittest.TestCase):
 
         self.assertNotIn("private-password", str(raised.exception))
 
+    def test_missing_or_blank_mysql_settings_explain_database_url_fallback(self):
+        with patch.dict(
+            os.environ,
+            {
+                "MYSQL_HOST": " ",
+                "MYSQL_USER": "",
+                "MYSQL_PASSWORD": "",
+                "MYSQL_DATABASE": "",
+            },
+            clear=True,
+        ):
+            with self.assertRaises(DatabaseUnavailable) as raised:
+                get_connection()
+
+        message = str(raised.exception)
+        for name in ("MYSQL_HOST", "MYSQL_USER", "MYSQL_PASSWORD", "MYSQL_DATABASE"):
+            self.assertIn(name, message)
+        self.assertIn("Set DATABASE_URL", message)
+
     def test_ssl_ca_can_be_enabled_for_cloud_mysql(self):
         with (
             patch("backend.database.pymysql.connect") as connect,
